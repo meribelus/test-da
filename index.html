@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="description" content="Offline-ready TESDA CSS NC II multi-set multiple-choice reviewer (Sets A to E and Motherboard Parts).">
+  <link rel="manifest" href="./manifest.json">
+  <title>TESDA Test - Multi-Set Quiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      color: #222;
+      line-height: 1.5;
+    }
+
+    header, footer {
+      padding: 16px 24px;
+      background-color: #1b5e20;
+      color: #ffffff;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    header h3 {
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .status-badge.offline {
+      background-color: #ffca28;
+      color: #1a1a1a;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-btn {
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .nav-btn.active {
+      background-color: #ffffff;
+      color: #1b5e20;
+      border-color: #ffffff;
+    }
+
+    #installBtn {
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      background-color: #ffd54f;
+      color: #1b5e20;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: none;
+      transition: background-color 0.2s ease;
+    }
+
+    #installBtn:hover {
+      background-color: #ffca28;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 24px auto;
+      padding: 24px 32px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      color: #1b5e20;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      color: #555;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .set-note {
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      background-color: #fff8e1;
+      border-left: 4px solid #ffb300;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #5d4037;
+    }
+
+    .question-block {
+      padding: 12px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .question-block p {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #1a1a1a;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .option-item:hover {
+      background-color: #f0f4f1;
+    }
+
+    input[type="radio"] {
+      accent-color: #1b5e20;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    label {
+      font-size: 15px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    hr {
+      margin: 16px 0;
+      border: none;
+      border-top: 1px solid #e5e5e5;
+    }
+
+    .question-block.correct {
+      background-color: #e8f5e9;
+      border-left: 4px solid #2e7d32;
+    }
+
+    .question-block.incorrect {
+      background-color: #ffebee;
+      border-left: 4px solid #c62828;
+    }
+
+    .feedback-text {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .feedback-text.correct-msg {
+      color: #2e7d32;
+    }
+
+    .feedback-text.incorrect-msg {
+      color: #c62828;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #checkBtn {
+      background-color: #1b5e20;
+      color: #ffffff;
+    }
+
+    #checkBtn:hover {
+      background-color: #144618;
+    }
+
+    #resetBtn {
+      background-color: #e0e0e0;
+      color: #333;
+    }
+
+    #resetBtn:hover {
+      background-color: #d0d0d0;
+    }
+
+    #scoreDisplay {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      color: #1b5e20;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-area">
+      <h3>Website</h3>
+      <span id="networkStatus" class="status-badge">Online</span>
+    </div>
+    <nav aria-label="Quiz Sets">
+      <button type="button" class="nav-btn active" data-set="A" onclick="switchSet('A')">Set A</button>
+      <button type="button" class="nav-btn" data-set="B" onclick="switchSet('B')">Set B</button>
+      <button type="button" class="nav-btn" data-set="C" onclick="switchSet('C')">Set C</button>
+      <button type="button" class="nav-btn" data-set="D" onclick="switchSet('D')">Set D</button>
+      <button type="button" class="nav-btn" data-set="E" onclick="switchSet('E')">Set E</button>
+      <button type="button" class="nav-btn" data-set="MBPARTS" onclick="switchSet('MBPARTS')">Motherboard Parts</button>
+      <button type="button" id="installBtn" onclick="installApp()">Install App</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Tesda Test</h1>
+    <h2 id="setSubtitle">Set A (1–30 Multiple Choice)</h2>
+    <div id="setNote" class="set-note" style="display: none;"></div>
+
+    <div id="quizContainer"></div>
+
+    <div class="actions">
+      <button type="button" id="checkBtn" onclick="checkAnswers()">Check Answers</button>
+      <button type="button" id="resetBtn" onclick="resetQuiz()">Reset</button>
+    </div>
+
+    <div id="scoreDisplay"></div>
+  </main>
+
+  <footer>
+    <h5>End of the Website</h5>
+  </footer>
+
+  <script>
+    const quizSets = {
+      A: {
+        subtitle: "Set A (1–30 Multiple Choice)",
+        note: "",
+        questions: [
+          {
+            q: "1. WHAT IS THE COMMON COLOR FOR THE USB 3.0 CONNECTOR FOR STANDARD A RECEPTACLES AND PLUGS?",
+            options: { A: "A. BLACK", B: "B. BLUE", C: "C. RED", D: "D. WHITE" },
+            answer: "B"
+          },
+          {
+            q: "2. WHAT TYPE OF MEMORY USED IN THE SOLID STATE DRIVE (SSD) AS A STORAGE?",
+            options: { A: "A. DYNAMIC RANDOM ACCESS MEMORY (DRAM)", B: "B. FLASH MEMORY", C: "C. READ ONLY MEMORY (ROM)", D: "D. STATIC RANDOM ACCESS MEMORY (SRAM)" },
+            answer: "B"
+          },
+          {
+            q: "3. IT IS ORIGINALLY, WHERE THE BIOS STORED IN A STANDARD PC.",
+            options: { A: "A. HARD DISK DRIVE (HDD)", B: "B. RANDOM ACCESS MEMORY (RAM)", C: "C. READ ONLY MEMORY (ROM)", D: "D. SOLID STATE DRIVE (SSD)" },
+            answer: "C"
+          },
+          {
+            q: "4. _________ IS A COMPLETE COPY OF EVERYTHING STORED ON A PHYSICAL OPTICAL DISC.",
+            options: { A: "A. BACKUP FILE", B: "B. ISO IMAGE", C: "C. MEMORY MAP", D: "D. STORED FILE" },
+            answer: "B"
+          },
+          {
+            q: "5. WHAT IS THE MINIMUM REQUIREMENT FOR HARD DISK DRIVE CAPACITY IN WINDOWS 10?",
+            options: { A: "A. 16 GB FOR 32-BIT OS OR 20 GB FOR 64-BIT OS", B: "B. 20 GB FOR 32-BIT OS OR 30 GB FOR 64-BIT OS", C: "C. 20 GB FOR 32-BIT OS OR 40 GB FOR 64-BIT OS", D: "D. 30 GB FOR 32-BIT OS OR 40 GB FOR 64-BIT OS" },
+            answer: "A"
+          },
+          {
+            q: "6. WHAT IS THE MINIMUM REQUIREMENT FOR HARD DISK DRIVE CAPACITY IN WINDOWS 10?",
+            options: { A: "A. 16 GB FOR 32-BIT OS OR 20 GB FOR 64-BIT OS", B: "B. 20 GB FOR 32-BIT OS OR 30 GB FOR 64-BIT OS", C: "C. 20 GB FOR 32-BIT OS OR 40 GB FOR 64-BIT OS", D: "D. 30 GB FOR 32-BIT OS OR 40 GB FOR 64-BIT OS" },
+            answer: "A"
+          },
+          {
+            q: "7. WHAT IS THE VOLT RATING OF THE RED WIRE IN A POWER SUPPLY?",
+            options: { A: "A. -5V", B: "B. +5V", C: "C. -12V", D: "D. +12V" },
+            answer: "B"
+          },
+          {
+            q: "8. _________ IS A NETWORK CABLE WHERE ONE END IS T568-A WHILE THE OTHER IS T568-B CONFIGURATION.",
+            options: { A: "A. CROSS-OVER", B: "B. EXTREME", C: "C. ROLL-OVER", D: "D. STRAIGHT-THRU" },
+            answer: "A"
+          },
+          {
+            q: "9. IN WINDOWS 7, WHEN LAN CONNECTION HAS A CROSS AND RED INDICATOR SIGNIFIES THAT THERE IS ___.",
+            options: { A: "A. EMERGENCY THAT NEEDS ATTENTION", B: "B. LAN UPDATE", C: "C. PROBLEM WITH THE LAN DRIVER", D: "D. VIRUS IN THE LAN" },
+            answer: "C"
+          },
+          {
+            q: "10. WHICH OF THE FOLLOWING HARDWARE COMPONENTS CAN CONNECT OVER A COMPUTER NETWORK?",
+            options: { A: "A. NETWORK DRIVER", B: "B. NETWORK HARDWARE CARD", C: "C. NETWORK INTERFACE CARD", D: "D. NETWORK MODULE CARD" },
+            answer: "C"
+          },
+          {
+            q: "11. IT IS A NETWORKING DEVICE THAT FORWARDS DATA PACKETS BETWEEN COMPUTER NETWORKS.",
+            options: { A: "A. HUB", B: "B. PATCH PANEL", C: "C. ROUTER", D: "D. WIRELESS ACCESS POINT (WAP)" },
+            answer: "C"
+          },
+          {
+            q: "12. WI-FI IS A TRADEMARKED PHRASE, WHICH MEANS ___.",
+            options: { A: "A. IEEE.801.11", B: "B. IEEE.802.11", C: "C. IEEE.803.11", D: "D. IEEE.804.11" },
+            answer: "B"
+          },
+          {
+            q: "13. IS A COLLECTION OF DEVICES CONNECTED TOGETHER IN ONE PHYSICAL LOCATION.",
+            options: { A: "A. CAMPUS AREA NETWORK (CAN)", B: "B. LOCAL AREA NETWORK (LAN)", C: "C. METROPOLITAN AREA NETWORK (MAN)", D: "D. WIDE AREA NETWORK (WAN)" },
+            answer: "B"
+          },
+          {
+            q: "14. A TYPE OF NETWORK THAT INTERCONNECTS MULTIPLE LOCAL AREA NETWORK.",
+            options: { A: "A. CAMPUS AREA NETWORK", B: "B. LOCAL AREA NETWORK", C: "C. METROPOLITAN AREA NETWORK", D: "D. WIDE AREA NETWORK" },
+            answer: "A"
+          },
+          {
+            q: "15. A COMPUTER PROGRAM USED TO PREVENT, DETECT, AND REMOVE POSSIBLE THREATS TO THE SYSTEM.",
+            options: { A: "A. ANTI-VIRUS SOFTWARE", B: "B. DEFRAGMENT SOFTWARE", C: "C. SCANDISK SOFTWARE", D: "D. DIRECT SOFTWARE" },
+            answer: "A"
+          },
+          {
+            q: "16. ___ IS A TWO OR MORE PCS ARE CONNECTED AND SHARE RESOURCES WITHOUT GOING THROUGH A SEPARATE SERVER COMPUTER.",
+            options: { A: "A. CLIENT SERVER", B: "B. LOCAL AREA NETWORK", C: "C. PEER TO PEER NETWORK", D: "D. PERSONAL AREA NETWORK" },
+            answer: "C"
+          },
+          {
+            q: "17. WHAT IP ADDRESS USED BY THE VIRTUAL MACHINE TO COMMUNICATE OVER THE PHYSICAL NETWORK?",
+            options: { A: "A. CUSTOMER ADDRESS", B: "B. INTERNET ADDRESS", C: "C. PRIVATE ADDRESS", D: "D. PROVIDER ADDRESS" },
+            answer: "D"
+          },
+          {
+            q: "18. WHAT TYPE OF VERSION THAT PROTECTS UNAUTHORIZED NETWORK ACCESS BY UTILIZING A SET-UP PASSWORD?",
+            options: { A: "A. TEMPORAL KEY INTEGRITY PROTOCOL (TKIP)", B: "B. WI-FIR PROTECTED SETUP (WPS)", C: "C. WPA2-ENTERPRISE", D: "D. WPA2-PERSONAL" },
+            answer: "D"
+          },
+          {
+            q: "19. CONSISTS OF THE USER MATRICES, AND CAPABILITY TABLES THAT GOVERN THE RIGHTS AND PRIVILEGES OF USERS.",
+            options: { A: "A. ACCESS CONTROL LIST", B: "B. STATEMENT OF POLICY", C: "C. SYSTEMS MANAGEMENT", D: "D. SYSTEMS-SPECIFIC POLICY" },
+            answer: "A"
+          },
+          {
+            q: "20. IT OCCURS WHEN AN ATTACKER OR TRUSTED INSIDER STEALS DATA FROM A COMPUTER SYSTEM AND DEMANDS COMPENSATION FOR ITS RETURN.",
+            options: { A: "A. INFORMATION EXTORTION", B: "B. MALICIOUS CODE", C: "C. THEFT", D: "D. THREAT" },
+            answer: "A"
+          },
+          {
+            q: "21. IT MONITORS THE INITIAL SECURITY ACCREDITATION OF AN INFORMATION SYSTEM FOR TRACKING OF CHANGES.",
+            options: { A: "A. CONFIGURATION MANAGEMENT", B: "B. CONTINUOUS ASSESSMENT", C: "C. MEASUREMENT AND METRICS", D: "D. NETWORK MONITORING" },
+            answer: "B"
+          },
+          {
+            q: "22. WHAT SERVICES IN WINDOWS SERVER THAT ENABLES ADMINISTRATORS TO MIGRATE DATA TO A LOWER-COST AND TAPE MEDIA ON FILE SERVERS?",
+            options: { A: "A. DATA COMPRESSION SERVICE", B: "B. FILE SCREENING SERVICE", C: "C. REMOTE STORAGE SERVICE", D: "D. VOLUME SHADOW COPY SERVICE" },
+            answer: "C"
+          },
+          {
+            q: "23. WHAT APPLICATION GROUP THAT CONTAINS A CLIENT ACCESS POINT AND WITH AT LEAST ONE APPLICATION SPECIFIC RESOURCE?",
+            options: { A: "A. ACTIVE NODE", B: "B. CLUSTER", C: "C. CLUSTER RESOURCE", D: "D. VIRTUAL CLUSTER SERVER" },
+            answer: "D"
+          },
+          {
+            q: "24. UTILITY TOOL THAT TEST WHETHER A PARTICULAR HOST IS REACHABLE ACROSS AN IP NETWORK.",
+            options: { A: "A. DXDIAG", B: "B. NETSTAT", C: "C. PING", D: "D. TRACER" },
+            answer: "C"
+          },
+          {
+            q: "25. WHICH OF THE FOLLOWING KEYS IS NOT APPROPRIATE TO ENTER BIOS SETUP?",
+            options: { A: "A. F1", B: "B. F2", C: "C. F5", D: "D. F10" },
+            answer: "C"
+          },
+          {
+            q: "26. WHAT ENABLES USERS OF WINDOWS THAT CORRECTS ANY PROBLEMS PREVENTING FROM BOOTING UP NORMALLY?",
+            options: { A: "A. DISK CLEANUP", B: "B. IPCONFIG", C: "C. SAFE MODE", D: "D. TASK MANAGER" },
+            answer: "C"
+          },
+          {
+            q: "27. WHAT STARTS UP RECOVERY OPTIONS IN A COMPUTER THAT ESSENTIALLY BOOT INTO THE RECOVERY PARTITION OF THE MAIN HARD DRIVE?",
+            options: { A: "A. COMMAND PROMPT", B: "B. REPAIR COMPUTER", C: "C. SAFE MODE", D: "D. SYSTEM RESTORE" },
+            answer: "B"
+          },
+          {
+            q: "28. A SINGLE PHYSICAL HARD DRIVE CAN DIVIDE INTO MULTIPLE _________ HARD DRIVES.",
+            options: { A: "A. BOOT", B: "B. LOCAL", C: "C. LOGICAL", D: "D. SINGLE" },
+            answer: "C"
+          },
+          {
+            q: "29. WHAT ARE THE TWO TYPES OF INTERFACE USED TO COMMUNICATE BETWEEN THE HARD DRIVE AND THE COMPUTER MOTHERBOARD?",
+            options: { A: "A. ADVANCED TECHNOLOGY ATTACHMENT (ATA) AND PARALLEL ADVANCED TECHNOLOGY ATTACHMENT (PATA)", B: "B. ADVANCED TECHNOLOGY ATTACHMENT (ATA) AND SERIAL ADVANCED TECHNOLOGY ATTACHMENT (SATA)", C: "C. INDUSTRY STANDARD ARCHITECTURE (ISA) AND ADVANCED TECHNOLOGY ATTACHMENT (ATA)", D: "D. PARALLEL ADVANCED TECHNOLOGY ATTACHMENT (PATA) AND INDUSTRY STANDARD ARCHITECTURE (ISA)" },
+            answer: "B"
+          },
+          {
+            q: "30. WHAT IS THE SPIDER-LIKE INTERCONNECTION IN MILLIONS OF PIECES OF INFORMATION LOCATED ON COMPUTERS AROUND THE CYBER SPACE?",
+            options: { A: "A. BROWSER", B: "B. E-COMMERCE", C: "C. INTERNET OF THINGS (IOT)", D: "D. WORLD WIDE WEB" },
+            answer: "D"
+          }
+        ]
+      },
+      B: {
+        subtitle: "Set B (1–30 Multiple Choice)",
+        note: "Note: Questions 7–12 were not in the Set B screenshots.",
+        questions: [
+          {
+            q: "1. A compound used to prevent overheating of CPU.",
+            options: { A: "A. Central Processing Unit (CPU) separator", B: "B. Heat sink insulator", C: "C. Interface sink", D: "D. Thermal paste" },
+            answer: "D"
+          },
+          {
+            q: "2. What is the maximum cable length for USB 2.0?",
+            options: { A: "A. 5 ft.", B: "B. 1.2 yards", C: "C. 15 meters", D: "D. 5 meters" },
+            answer: "D"
+          },
+          {
+            q: "3. What software program stores into a Read Only Memory (ROM)?",
+            options: { A: "A. Driver", B: "B. Firmware", C: "C. Flash IC", D: "D. Power On Self Test (POST)" },
+            answer: "B"
+          },
+          {
+            q: "4. Disc image also known as _________",
+            options: { A: "A. Hard Disk Drive (HDD) image", B: "B. Installer image", C: "C. ISO image", D: "D. WIM image" },
+            answer: "C"
+          },
+          {
+            q: "5. What is the minimum hardware requirements of the computer RAM, for Windows 10",
+            options: { A: "A. 1 gigabyte (GB) for 32-bit or 2 GB for 64-bit", B: "B. 1 gigabyte (GB) for 32-bit or 4 GB for 64-bit", C: "C. 2 gigabyte (GB) for 32-bit or 2 GB for 64-bit", D: "D. 4 gigabyte (GB) for 32-bit or 4 GB for 64-bit" },
+            answer: "A"
+          },
+          {
+            q: "6. An extension of Microsoft management console used to manage hardware devices including device drivers.",
+            options: { A: "A. Console Manager", B: "B. Device Manager", C: "C. Hardware Manager", D: "D. Peripheral Manager" },
+            answer: "B"
+          },
+          {
+            q: "13. _____ is a computer network made up of an interconnection of local area networks (LANs) within a limited geographical area, e.g. corporate buildings.",
+            options: { A: "A. Campus Area Network", B: "B. Metropolitan Area Network", C: "C. System Area Network", D: "D. Wide Area Network" },
+            answer: "A"
+          },
+          {
+            q: "14. What term applies to the interconnection of LAN in a city into 5 to 50 kilometers?",
+            options: { A: "A. Campus Area Network", B: "B. Local Area Network", C: "C. Metropolitan Area Network", D: "D. Wide Area Network" },
+            answer: "C"
+          },
+          {
+            q: "15. Who is assign to monitor the network security, operation and network users?",
+            options: { A: "A. Encoder", B: "B. End-User", C: "C. Network Administrator", D: "D. Network Technician" },
+            answer: "C"
+          },
+          {
+            q: "16. _________ is used to store the user documents with a large amount of memory and storage space.",
+            options: { A: "A. Application server", B: "B. File server", C: "C. Mail server", D: "D. Print server" },
+            answer: "B"
+          },
+          {
+            q: "17. What IP address used by the virtual machine to communicate over the physical network?",
+            options: { A: "A. Customer address", B: "B. Internet address", C: "C. Private address", D: "D. Provider address" },
+            answer: "D"
+          },
+          {
+            q: "18. What type of version that verifies network users through a server and requires a more complicated setup, but provides additional security?",
+            options: { A: "A. Temporal Key Integrity Protocol (TKIP)", B: "B. WPA2-Enterprise", C: "C. WPA2-Personal", D: "D. Wi-Fi Protected Setup (WPS)" },
+            answer: "B"
+          },
+          {
+            q: "19. _____________ is a way to identify a specific process to which an Internet or other network message forwarded when it arrives at a server.",
+            options: { A: "A. IP address", B: "B. PING", C: "C. Port number", D: "D. Proxy server" },
+            answer: "C"
+          },
+          {
+            q: "20. An automated software program that executes certain commands when it receives a specific input is _________",
+            options: { A: "A. Bot", B: "B. Malicious code", C: "C. Spyware", D: "D. Threat" },
+            answer: "A"
+          },
+          {
+            q: "21. _________ enables administrators to configure storage thresholds on particular sets of data stored on server NTFS volumes.",
+            options: { A: "A. Data Compression", B: "B. Extensible File Allocation Table (exFAT)", C: "C. FAT-formatted partition", D: "D. File System Quota" },
+            answer: "D"
+          },
+          {
+            q: "22. What feature in Windows Server provides the ability to migrate workloads between a source and target cluster?",
+            options: { A: "A. Fallback", B: "B. Failover", C: "C. Live Migration", D: "D. Shared storage" },
+            answer: "C"
+          },
+          {
+            q: "23. What log files that record performance statistics based on the various performance objects and instances available in Performance Monitor?",
+            options: { A: "A. Circular Logging", B: "B. Counter Logs", C: "C. Linear Logging", D: "D. View Log File Date" },
+            answer: "B"
+          },
+          {
+            q: "24. The Recovery Console Command that examines the volume for errors and repairs.",
+            options: { A: "A. Bootcfg", B: "B. Bootrec", C: "C. Chkdsk", D: "D. Mbr" },
+            answer: "C"
+          },
+          {
+            q: "25. The computer system is functional if it is in _________",
+            options: { A: "A. Auto shut off", B: "B. Change option", C: "C. Good option", D: "D. Normal booting" },
+            answer: "D"
+          },
+          {
+            q: "26. What Windows update that downloads and installs latest version?",
+            options: { A: "A. Check update", B: "B. Full updates", C: "C. Fully automatic", D: "D. Semiautomatic" },
+            answer: "C"
+          },
+          {
+            q: "27. What is the physically damaged cluster of storage on the hard drive?",
+            options: { A: "A. Bad sector", B: "B. GUID Partition Table", C: "C. Master Boot Record (MBR)", D: "D. Volume" },
+            answer: "A"
+          },
+          {
+            q: "28. It occurs when two or more devices connected with the same IP address in a computer network.",
+            options: { A: "A. Dynamic IP address conflict", B: "B. IP address conflict", C: "C. Private IP address error", D: "D. Static IP address error" },
+            answer: "A"
+          },
+          {
+            q: "29. What storage device should replace if frequent error messages appear while moving files and booting up operating system?",
+            options: { A: "A. Flash drive", B: "B. Hard disk", C: "C. Optical drive", D: "D. Random access memory" },
+            answer: "B"
+          },
+          {
+            q: "30. What Recovery Console Commands that writes a new master boot record on the hard disk drive?",
+            options: { A: "A. bmrai", B: "B. bootrec", C: "C. chkdsk", D: "D. fixmbr" },
+            answer: "B"
+          }
+        ]
+      },
+      C: {
+        subtitle: "Set C (1–30 Multiple Choice)",
+        note: "",
+        questions: [
+          {
+            q: "1. What is the maximum cable length for USB 3.0 using a non-twisted pair wire?",
+            options: { A: "A. 3 meters", B: "B. 4 meters", C: "C. 5 meters", D: "D. 10 meters" },
+            answer: "A"
+          },
+          {
+            q: "2. M.2 is a form factor for _________",
+            options: { A: "A. Memory", B: "B. Motherboard", C: "C. Power supply", D: "D. Storage drive" },
+            answer: "B"
+          },
+          {
+            q: "3. What kind of chip stores the settings in the BIOS?",
+            options: { A: "A. Advanced Technology eXtended (ATX) Chip", B: "B. Basic Input Output System Random Access Memory (BIOS RAM) chip", C: "C. Complementary Metal Oxide Semiconductor Read Only Memory (CMOS ROM) chip", D: "D. Real Time Clock/Non Volatile Random Access Memory (RTC/NVRAM) chip" },
+            answer: "C"
+          },
+          {
+            q: "4. It is used as a substitute for actual disc, allowing users to run software without having to load a CD or DVD.",
+            options: { A: "A. Bootsys file", B: "B. Cmd file", C: "C. Hyperfll file", D: "D. ISO file" },
+            answer: "D"
+          },
+          {
+            q: "5. What Windows edition has a program capable of restricting other users to access certain programs in a computer?",
+            options: { A: "A. Windows Extreme", B: "B. Windows Basic", C: "C. Windows Professional", D: "D. Windows Ultimate" },
+            answer: "D"
+          },
+          {
+            q: "6. In what folder that the device driver can be found?",
+            options: { A: "A. drv", B: "B. Program files", C: "C. Registry", D: "D. System32" },
+            answer: "D"
+          },
+          {
+            q: "7. An ideal voltage range on the hotwires of a Molex connector?",
+            options: { A: "A. Red = 3.3V, Yellow = 5V", B: "B. Red = 5V, Yellow = 3.3V", C: "C. Red = 5V, Yellow = 12V", D: "D. Red = 12V, Yellow = 5V" },
+            answer: "C"
+          },
+          {
+            q: "8. What Ethernet cable used to connect computers to hubs & switches?",
+            options: { A: "A. Cross-Over", B: "B. Extreme", C: "C. Roll-Over", D: "D. Straight-Thru" },
+            answer: "D"
+          },
+          {
+            q: "9. A network interface controller also known as _________",
+            options: { A: "A. Hub", B: "B. LAN Card", C: "C. Switch", D: "D. WAP" },
+            answer: "B"
+          },
+          {
+            q: "10. What Class of IP address is 192.168.0.1?",
+            options: { A: "A. Class A", B: "B. Class B", C: "C. Class C", D: "D. Class D" },
+            answer: "C"
+          },
+          {
+            q: "11. A router that is design to operate in the Internet backbone.",
+            options: { A: "A. Bridge", B: "B. Core", C: "C. Edge", D: "D. Network" },
+            answer: "D"
+          },
+          {
+            q: "12. _________ allows to define a list of devices and only allow those devices on Wi-Fi network.",
+            options: { A: "A. MAC Address Filtering", B: "B. Service Set Identifier", C: "C. Wired Equivalent Privacy", D: "D. Wireless Security" },
+            answer: "A"
+          },
+          {
+            q: "13. What type of network that connects through signals, e.g. infrared?",
+            options: { A: "A. Campus Area Network", B: "B. Local Area Network", C: "C. Wireless Personal Area Network", D: "D. Wide Area Network" },
+            answer: "D"
+          },
+          {
+            q: "14. _________ allows users to move around the coverage area in a line of sight while maintaining a network connection.",
+            options: { A: "A. Campus Area Network", B: "B. Local Area Network", C: "C. Wide Area Network", D: "D. Wireless Local Area Network" },
+            answer: "D"
+          },
+          {
+            q: "15. _________ is an enterprise-level heterogeneous backup and recovery suite.",
+            options: { A: "A. NetBackup", B: "B. NetCopy", C: "C. NetFile", D: "D. NetSave" },
+            answer: "A"
+          },
+          {
+            q: "16. A type of server that allows the central administration and management of network users and network resources",
+            options: { A: "A. Application server", B: "B. Database server", C: "C. Directory server", D: "D. File server" },
+            answer: "C"
+          },
+          {
+            q: "17. _________ is an information asset suffering damage, unintended modification or disclosure.",
+            options: { A: "A. Attack", B: "B. Exploit", C: "C. Exposure", D: "D. Loss" },
+            answer: "D"
+          },
+          {
+            q: "18. The network security standard that tries to make connections between a router and wireless devices faster and easier.",
+            options: { A: "A. TKIP", B: "B. WPS", C: "C. WPA2-Enterprise", D: "D. WPA2-Personal" },
+            answer: "B"
+          },
+          {
+            q: "19. Which of the following is the most efficient in transferring larger files?",
+            options: { A: "A. Control Protocol", B: "B. File Transfer Protocol Protocol", C: "C. Hypertext Transfer", D: "D. Network Time Protocol (NTP)" },
+            answer: "B"
+          },
+          {
+            q: "20. What technique used to gain unauthorized access to computers, wherein the intruder sends messages with a source IP address?",
+            options: { A: "A. Sniffers", B: "B. Spam", C: "C. Spoofing", D: "D. Spyware" },
+            answer: "C"
+          },
+          {
+            q: "21. It enables administrators to define the types of file that can save within a Windows volume and folder.",
+            options: { A: "A. File Classification Infrastructure", B: "B. File Compression", C: "C. File Encryption", D: "D. File Screening" },
+            answer: "D"
+          },
+          {
+            q: "22. What second clustering technology provides by corresponding client requests across several servers with replicated configurations?",
+            options: { A: "A. Cluster quorum", B: "B. Hyper-V virtualization", C: "C. Network Load Balancing", D: "D. Quick Migration" },
+            answer: "C"
+          },
+          {
+            q: "23. What log files that conserves disk space by ensuring that the performance log file will not continue growing over certain limits?",
+            options: { A: "A. Circular Logging", B: "B. Counter Logs", C: "C. Linear Logging", D: "D. View Log File Data" },
+            answer: "A"
+          },
+          {
+            q: "24. A _________ should be upgraded to receive and transmit strong signals to and from other computer.",
+            options: { A: "A. Video card", B: "B. Memory card", C: "C. Network card", D: "D. Sim card" },
+            answer: "C"
+          },
+          {
+            q: "25. A protocol that provides quick, automatic, and central management for the distribution of IP addresses within a network.",
+            options: { A: "A. Domain Name System (DNS)", B: "B. Dynamic Host Control Protocol (DHCP)", C: "C. Simple Mail Transfer Protocol (SMTP)", D: "D. Transmission Control Protocol (TCP)" },
+            answer: "B"
+          },
+          {
+            q: "26. What command-line tool used to find the IP address that corresponds to a host or domain name?",
+            options: { A: "A. Ms dos", B: "B. Nslookup", C: "C. ping", D: "D. tracert" },
+            answer: "B"
+          },
+          {
+            q: "27. What is the problem of a computer if the time and date keeps on resetting even after fixing in the BIOS?",
+            options: { A: "A. CMOS battery failure", B: "B. CPU overheating", C: "C. Flash memory failure", D: "D. System crashing" },
+            answer: "A"
+          },
+          {
+            q: "28. A tool used for checking the condition of the hard drive with signs like \"Good\", \"Caution\" or \"Bad\".",
+            options: { A: "A. CrystalDiskinfo", B: "B. Defragmented", C: "C. DiskManagement", D: "D. Scandisk" },
+            answer: "A"
+          },
+          {
+            q: "29. A task to do after planning to fix the network is _________",
+            options: { A: "A. Implementing the agreement", B: "B. Implementing the idea", C: "C. Implementing the result", D: "D. Implementing the solution" },
+            answer: "D"
+          },
+          {
+            q: "30. A process of scanning, identifying, diagnosing and resolving problems, errors and bugs in software.",
+            options: { A: "A. Debugging", B: "B. Software diagnostic", C: "C. Software troubleshooting", D: "D. Testing" },
+            answer: "A"
+          }
+        ]
+      },
+      D: {
+        subtitle: "Set “D” (1–30 Multiple Choice)",
+        note: "",
+        questions: [
+          {
+            q: "1. _________ is a 24 pin USB connector system with a rotationally symmetrical connector",
+            options: { A: "A. Extreme Universal Serial Bus (USB)", B: "B. Super Universal Serial Bus (USB)", C: "C. Ultra Extreme", D: "D. Universal Serial Bus (USB) C Thunderbolt" },
+            answer: "D"
+          },
+          {
+            q: "2. It facilitates communication between the CPU and other devices in the system.",
+            options: { A: "A. Basic Input Output System (BIOS)", B: "B. Bus", C: "C. Chipset", D: "D. Random Access Memory (RAM)" },
+            answer: "C"
+          },
+          {
+            q: "3. What option in the BIOS/UEFI used to overclock computer?",
+            options: { A: "A. Clock Basic Input Output System (BIOS)", B: "B. Extreme Basic Input Output System (BIOS)", C: "C. Power Basic Input Output System (BIOS)", D: "D. Voltage Basic Input Output System (BIOS)" },
+            answer: "D"
+          },
+          {
+            q: "4. Minimum byte capacity of a bootable flash drive for Windows 10 is",
+            options: { A: "A. 4GB", B: "B. 8GB", C: "C. 16GB", D: "D. 32GB" },
+            answer: "B"
+          },
+          {
+            q: "5. What is the minimum RAM requirement of Server 2012 R2?",
+            options: { A: "A. 512MB", B: "B. 1GB", C: "C. 2GB", D: "D. 4GB" },
+            answer: "A"
+          },
+          {
+            q: "6. In Windows 7, Windows update and security is located in",
+            options: { A: "A. Device Manager", B: "B. Programs", C: "C. Settings", D: "D. System Performance" },
+            answer: "D"
+          },
+          {
+            q: "7. What voltages that ATX12V P1 connector provides for the motherboard?",
+            options: { A: "A. 3.3V, 5V", B: "B. 3.3V, 5V, 12V", C: "C. 3.3V, 12V", D: "D. 5V, 12V" },
+            answer: "B"
+          },
+          {
+            q: "8. _________ defined as a structured network cabling system standards for commercial buildings, and between buildings in campus environments.",
+            options: { A: "A. ANSI/TIA-567", B: "B. ANSI/TIA-568", C: "C. ANSI/TIA-566", D: "D. ANSI/TIA-587" },
+            answer: "B"
+          },
+          {
+            q: "9. In networking, _________ refers to pieces of related information that are transferred through a network.",
+            options: { A: "A. Access", B: "B. Connection", C: "C. Packet", D: "D. Wi-Fi" },
+            answer: "B"
+          },
+          {
+            q: "10. What Class of IP addressing is 172.168.10.1",
+            options: { A: "A. Class A", B: "B. Class B", C: "C. Class C", D: "D. Class D" },
+            answer: "B"
+          },
+          {
+            q: "11. What type of router that enables an internal network to connect to external network?",
+            options: { A: "A. Broadband", B: "B. Core", C: "C. Edge", D: "D. Forwarding" },
+            answer: "C"
+          },
+          {
+            q: "12. What pertains to the maximum data transfer rate of a network for Internet connection?",
+            options: { A: "A. Backbone", B: "B. Backhaul", C: "C. Bandwidth", D: "D. Broadband" },
+            answer: "C"
+          },
+          {
+            q: "13. What type of a high-speed network/subnetwork that composed of and interconnects using a variety of technology/topology?",
+            options: { A: "A. Campus Area Network", B: "B. Local Area Network", C: "C. Personal Area Network", D: "D. Storage Area Network" },
+            answer: "D"
+          },
+          {
+            q: "14. It acts like a border router to connect corporate sites to wired access lines",
+            options: { A: "A. Customer Premises Equipment (CPE)", B: "B. Network Transfer Equipment (NTE)", C: "C. Product Terminal Equipment (PTE)", D: "D. Virtual Control Equipment (VCE)" },
+            answer: "A"
+          },
+          {
+            q: "15. _________ is a process of recognizing a user's identity.",
+            options: { A: "A. Authentication", B: "B. Authorization", C: "C. Encryption", D: "D. Identification" },
+            answer: "A"
+          },
+          {
+            q: "16. A type of server that occupies a large portion of computing territory between the database server and end user.",
+            options: { A: "A. Application server", B: "B. Client server", C: "C. Directory server", D: "D. File server" },
+            answer: "C"
+          },
+          {
+            q: "17. In the context of security, _________ is a privilege or assigned permission for the use of computer data or resources.",
+            options: { A: "A. Access", B: "B. Asset", C: "C. Attack", D: "D. Exploit" },
+            answer: "D"
+          },
+          {
+            q: "18. What media types of 10-megabit Ethernet that compose of broadband coaxial cable carrying multiple baseband channels for a maximum length of 3,600 meters?",
+            options: { A: "A. 10Base-T", B: "B. 10BASE-2", C: "C. 10BASE-5", D: "D. 10BASE-36" },
+            answer: "B"
+          },
+          {
+            q: "19. A network security system that monitors and controls incoming and outgoing network traffic based on predetermined security rules.",
+            options: { A: "A. Firewall", B: "B. Gateway", C: "C. Group Policy", D: "D. Media Access Control (MAC)" },
+            answer: "A"
+          },
+          {
+            q: "20. What term used to refer when a system is unavailable?",
+            options: { A: "A. Downtime", B: "B. Recovery", C: "C. Reliability", D: "D. Unavailability" },
+            answer: "A"
+          },
+          {
+            q: "21. Which of the following commands used to certify the peer name resolution in Active Directory?",
+            options: { A: "A. DCPROMO", B: "B. DNSCMD", C: "C. FORMAT", D: "D. NSLOOKUP" },
+            answer: "D"
+          },
+          {
+            q: "22. What active directory protocol used to access data from a database?",
+            options: { A: "A. Dynamic Host Control Protocol (DHCP)", B: "B. File Transfer Protocol (FTP)", C: "C. Simple Mail Transfer Protocol (SMTP)", D: "D. Lightweight Directory Access Protocol (LDAP)" },
+            answer: "D"
+          },
+          {
+            q: "23. Which of the following displays the measures and various real-time statistics on the system's performance?",
+            options: { A: "A. Counter Logs", B: "B. Counter Monitoring", C: "C. View Current Activity", D: "D. View Log File Data" },
+            answer: "C"
+          },
+          {
+            q: "24. What type of peripheral card having media access control address?",
+            options: { A: "A. Firmware card", B: "B. Network interface card", C: "C. Peripheral component interconnect card", D: "D. Tuner card" },
+            answer: "B"
+          },
+          {
+            q: "25. Which of the following is a term for the main patch panel that links to every telecommunication room inside the building?",
+            options: { A: "A. Lead extension", B: "B. Major distribution line", C: "C. Multiplexer", D: "D. Vertical cross-connect" },
+            answer: "D"
+          },
+          {
+            q: "26. An enclosed or semi-enclosed channel that protects, routes and hides cables and wires.",
+            options: { A: "A. Holder", B: "B. Rack", C: "C. Panel", D: "D. Raceway" },
+            answer: "D"
+          },
+          {
+            q: "27. A material that slid before crimping both ends of a patch cable and acts to reduce strain in a cable",
+            options: { A: "A. Boot", B: "B. Protector", C: "C. Shield", D: "D. Ring" },
+            answer: "A"
+          },
+          {
+            q: "28. What test verifies the operation of communication device by sending and receiving data from the same port?",
+            options: { A: "A. Data link test", B: "B. Loopback test", C: "C. Routing test", D: "D. Signal test" },
+            answer: "B"
+          },
+          {
+            q: "29. What networking tool that monitors and intercepts traffic over the computer network?",
+            options: { A: "A. Data link analyzer", B: "B. Frequency analyzer", C: "C. Packet analyzer", D: "D. Protocol analyzer" },
+            answer: "C"
+          },
+          {
+            q: "30. Resistance reading of an open wire is?",
+            options: { A: "A. Almost zero ohm", B: "B. Infinite ohms", C: "C. Zero ohm", D: "D. 10 Mega ohms" },
+            answer: "B"
+          }
+        ]
+      },
+      E: {
+        subtitle: "Set E (1–30 Multiple Choice)",
+        note: "",
+        questions: [
+          {
+            q: "1. _________ is an interface standard for a serial bus for high-speed communications and is referred as Institute of Electrical and Electronics Engineers (IEEE) 1394 interface.",
+            options: { A: "A. Firewire", B: "B. Universal Serial Bus (USB)", C: "C. Serial Advanced Technology Attachment (SATA)", D: "D. Thunderbolt" },
+            answer: "A"
+          },
+          {
+            q: "2. A microchip to manage data communication between a CPU and a motherboard.",
+            options: { A: "A. Inclusive Controller Hub", B: "B. Input/Output Controller Hub", C: "C. Internal Controller Hub", D: "D. Intersystem Controller Hub" },
+            answer: "B"
+          },
+          {
+            q: "3. A setup option in Unified Extensible Firmware Interface (UEFI)/Basic Input Output System (BIOS) that allows security settings to perform such tasks as locating the lost device.",
+            options: { A: "A. LoJack", B: "B. Remote PC On", C: "C. Tracker on", D: "D. Wake on LAN" },
+            answer: "A"
+          },
+          {
+            q: "4. A text based command used for creating bootable flash drive.",
+            options: { A: "A. Boot", B: "B. Diskpart", C: "C. Hyperfill file", D: "D. ISO file" },
+            answer: "B"
+          },
+          {
+            q: "5. What is the minimum Random Access Memory (RAM) requirement of Server 2003 R2?",
+            options: { A: "A. 512MB", B: "B. 1GB", C: "C. 2GB", D: "D. 4GB" },
+            answer: "A"
+          },
+          {
+            q: "6. In Windows 7, an indicator tells that a video driver has not installed.",
+            options: { A: "A. Displays bios setup only", B: "B. NO video display", C: "C. Only standard video is displayed", D: "D. Three short beeps" },
+            answer: "C"
+          },
+          {
+            q: "7. A Volt meter reading of a shorted diode.",
+            options: { A: "A. Almost zero volt", B: "B. Equal to its source voltage", C: "C. Half of the source voltage", D: "D. Zero volt" },
+            answer: "D"
+          },
+          {
+            q: "8. _________ is the process of joining two cable ends together.",
+            options: { A: "A. Cable conduiting", B: "B. Cable passing", C: "C. Cable pressing", D: "D. Cable splicing" },
+            answer: "D"
+          },
+          {
+            q: "9. What is a hardware device that enables to connect serial devices across a network?",
+            options: { A: "A. Com Port", B: "B. Coaxial Cable", C: "C. Register Jack", D: "D. Terminal Server" },
+            answer: "D"
+          },
+          {
+            q: "10. What Class of IP addressing is 10.10.10.1?",
+            options: { A: "A. Class A", B: "B. Class B", C: "C. Class C", D: "D. Class D" },
+            answer: "A"
+          },
+          {
+            q: "11. How many device can connect to a wireless router?",
+            options: { A: "A. 250", B: "B. 200", C: "C. 150", D: "D. 100" },
+            answer: "A"
+          },
+          {
+            q: "12. A device that acts as a bridge between wireless clients and wired network is _________",
+            options: { A: "A. Access Point", B: "B. Broadband", C: "C. Hub", D: "D. Router" },
+            answer: "A"
+          },
+          {
+            q: "13. A logical subnetwork that groups collection of devices from the same network switch.",
+            options: { A: "A. Enterprise Private Network", B: "B. Personal Area", C: "C. System Area Network", D: "D. Virtual Local Area Network" },
+            answer: "D"
+          },
+          {
+            q: "14. It is the time lapse between data sent and when received, it can have a big impact on performance.",
+            options: { A: "A. Cycle", B: "B. Delay", C: "C. Gap", D: "D. Latency" },
+            answer: "D"
+          },
+          {
+            q: "15. _________ which means pushing component to its limits and extremes.",
+            options: { A: "A. Interface Test", B: "B. Logic Test", C: "C. Stress Test", D: "D. Technical Test" },
+            answer: "C"
+          },
+          {
+            q: "16. What type of server that enables large numbers users to exchange information near instantaneously and formerly known as Internet Relay Chat (IRC) Servers?",
+            options: { A: "A. Directory server", B: "B. Proxy Servers", C: "C. Real-Time Communication Server", D: "D. Server Platforms" },
+            answer: "C"
+          },
+          {
+            q: "17. It ensures that information and programs are changing only in a specified and authorized manner.",
+            options: { A: "A. Availability", B: "B. Confidentiality", C: "C. Integrity", D: "D. Security" },
+            answer: "C"
+          },
+          {
+            q: "18. What command-line network utility that displays network connections for TCP and routing tables?",
+            options: { A: "A. Connections.txt", B: "B. Ipconfig", C: "C. Netstat", D: "D. Ping" },
+            answer: "C"
+          },
+          {
+            q: "19. What set of rules that describe how software and hardware should interact within a network?",
+            options: { A: "A. Communications protocol", B: "B. Expanding the network", C: "C. Group policy", D: "D. Multihomed host" },
+            answer: "A"
+          },
+          {
+            q: "20. What attack includes the execution of viruses, worms, Trojan horses, and active Web scripts with the intent to destroy or steal information?",
+            options: { A: "A. Bot", B: "B. Information Extortion", C: "C. Malicious code", D: "D. Polymorphic" },
+            answer: "C"
+          },
+          {
+            q: "21. Set of rules for transferring files such as text, graphic images, sound, video and other multimedia files, on the World Wide Web (WWW).",
+            options: { A: "A. Accelerated File Transfer Protocol (AFTP)", B: "B. File Transfer Protocol", C: "C. Hypertext Transfer Protocol (HTTP)", D: "D. Simple Mail Transfer Protocol (SMTP)" },
+            answer: "C"
+          },
+          {
+            q: "22. What is the traditional method used to access server data and using the server message block protocol over TCP/IP?",
+            options: { A: "A. File Resource Manager tools", B: "B. File System Monitoring", C: "C. System Management Tools", D: "D. Windows Folder Sharing" },
+            answer: "D"
+          },
+          {
+            q: "23. What two command-line utilities used to export and import Active Directory object information?",
+            options: { A: "A. AllUsers.ldf and objectclass=user", B: "B. Csvde and Set-ADComputer", C: "C. Ldifde.exe and csvde.exe", D: "D. Ping.exe and ping /all" },
+            answer: "C"
+          },
+          {
+            q: "24. A node in a computer network that allows data to flow from one discrete network to another.",
+            options: { A: "A. Gateway", B: "B. Hub", C: "C. Network Interface Card (NIC)", D: "D. Router" },
+            answer: "A"
+          },
+          {
+            q: "25. What electrical quantities measured when performing continuity testing of twisted pair cable?",
+            options: { A: "A. Capacitance", B: "B. Conductance", C: "C. Inductance", D: "D. Resistance" },
+            answer: "D"
+          },
+          {
+            q: "26. What type of backup used in hard drive, disc, flash drive and external drive that are housed on site?",
+            options: { A: "A. Differential Backup", B: "B. Incremental Backup", C: "C. Full Backup", D: "D. Local Backup" },
+            answer: "D"
+          },
+          {
+            q: "27. What recovery tool in Windows fixes and scans computer problem that prevents computer from booting repeatedly?",
+            options: { A: "A. Boot sequence", B: "B. Restore point", C: "C. Repair and update", D: "D. Startup Repair" },
+            answer: "D"
+          },
+          {
+            q: "28. _________ used to run commands for troubleshooting unbootable operating system.",
+            options: { A: "A. Master Boot Record", B: "B. Power On Self-Test", C: "C. Windows Recovery Environment", D: "D. Windows Update" },
+            answer: "C"
+          },
+          {
+            q: "29. Which of the following electronic components need to discharge electrically before the replacement of parts?",
+            options: { A: "A. Capacitor", B: "B. Diode", C: "C. Resistor", D: "D. Transistor" },
+            answer: "A"
+          },
+          {
+            q: "30. The most current wireless networking standard and can communicate with the older network standard.",
+            options: { A: "A. 802.11a", B: "B. 802.11n", C: "C. 802.11c", D: "D. 802.11d" },
+            answer: "B"
+          }
+        ]
+      },
+      MBPARTS: {
+        subtitle: "Motherboard Parts Functions (1–20 Multiple Choice)",
+        note: "Focus: Identifying the primary function of each motherboard component and connector.",
+        questions: [
+          {
+            q: "1. What is the function of the CPU Socket on a motherboard?",
+            options: {
+              A: "A. Holds the RAM sticks in place for temporary storage",
+              B: "B. Physically houses the processor and provides electrical connections between the CPU and motherboard",
+              C: "C. Connects external USB flash drives to the rear panel",
+              D: "D. Supplies AC power directly from the wall outlet"
+            },
+            answer: "B"
+          },
+          {
+            q: "2. What is the function of the DIMM / RAM Slots on a motherboard?",
+            options: {
+              A: "A. Mounts the system memory modules so the CPU can quickly access active data",
+              B: "B. Connects SATA hard drives and optical drives",
+              C: "C. Houses the CMOS coin-cell battery",
+              D: "D. Secures the graphics card bracket to the case"
+            },
+            answer: "A"
+          },
+          {
+            q: "3. What is the function of the Motherboard Chipset (Northbridge / Southbridge or PCH)?",
+            options: {
+              A: "A. Cools the motherboard using liquid coolant",
+              B: "B. Manages data communication and traffic between the CPU, RAM, storage, and expansion interfaces",
+              C: "C. Converts 220V AC power into 12V DC power",
+              D: "D. Displays the Windows desktop on the monitor"
+            },
+            answer: "B"
+          },
+          {
+            q: "4. What is the function of the 24-Pin ATX Main Power Connector?",
+            options: {
+              A: "A. Supplies primary DC power from the PSU to the motherboard and its components",
+              B: "B. Connects the case power switch and reset button LEDs",
+              C: "C. Transfers high-speed video signals to a monitor",
+              D: "D. Connects internal front-panel audio jacks"
+            },
+            answer: "A"
+          },
+          {
+            q: "5. What is the function of the 4-Pin / 8-Pin EPS (ATX12V) CPU Power Connector?",
+            options: {
+              A: "A. Powers the rear Ethernet port",
+              B: "B. Delivers dedicated 12V power specifically to the processor (CPU)",
+              C: "C. Connects SATA SSDs to the chipset",
+              D: "D. Controls RGB lighting strips on the case"
+            },
+            answer: "B"
+          },
+          {
+            q: "6. What is the function of the CMOS Battery (CR2032) on a motherboard?",
+            options: {
+              A: "A. Runs the PC for an hour during a blackout",
+              B: "B. Powers the CMOS memory to retain BIOS/UEFI settings and the real-time clock when turned off",
+              C: "C. Increases the clock speed of the PCIe x16 slot",
+              D: "D. Powers the CPU cooling fan when the PSU fails"
+            },
+            answer: "B"
+          },
+          {
+            q: "7. What is the function of the BIOS / UEFI ROM Chip on a motherboard?",
+            options: {
+              A: "A. Stores user documents, music, and videos",
+              B: "B. Stores low-level firmware that runs POST, initializes hardware, and boots the OS",
+              C: "C. Filters dust entering the chassis",
+              D: "D. Amplifies Wi-Fi signals to a router"
+            },
+            answer: "B"
+          },
+          {
+            q: "8. What is the function of the PCIe x16 Slot on a motherboard?",
+            options: {
+              A: "A. Connects high-bandwidth expansion cards, primarily dedicated Graphics Cards (GPUs)",
+              B: "B. Connects legacy IDE ribbon cables",
+              C: "C. Houses the CMOS jumper cap",
+              D: "D. Connects the PC speaker buzzer"
+            },
+            answer: "A"
+          },
+          {
+            q: "9. What is the function of PCIe x1 / x4 Slots on a motherboard?",
+            options: {
+              A: "A. Holds DDR4 or DDR5 memory sticks",
+              B: "B. Connects smaller add-in expansion cards such as Wi-Fi cards, sound cards, or capture cards",
+              C: "C. Supplies main 24-pin power to the board",
+              D: "D. Mounts the CPU heatsink backplate"
+            },
+            answer: "B"
+          },
+          {
+            q: "10. What is the function of SATA Ports on a motherboard?",
+            options: {
+              A: "A. Connects storage devices like 2.5-inch SSDs, 3.5-inch HDDs, and optical drives",
+              B: "B. Connects external keyboards and mice",
+              C: "C. Supplies power to the CPU fan",
+              D: "D. Resets the CMOS settings to factory default"
+            },
+            answer: "A"
+          },
+          {
+            q: "11. What is the function of the M.2 Slot on a motherboard?",
+            options: {
+              A: "A. Mounts compact, high-speed NVMe/SATA M.2 SSDs or M.2 Wi-Fi modules directly onto the board",
+              B: "B. Connects the 8-pin CPU power cable",
+              C: "C. Holds the rear I/O metal shield",
+              D: "D. Connects legacy PS/2 peripherals"
+            },
+            answer: "A"
+          },
+          {
+            q: "12. What is the function of the VRM (Voltage Regulator Module) around the CPU socket?",
+            options: {
+              A: "A. Steps down and regulates voltage from the PSU into clean, stable power for the CPU",
+              B: "B. Stores temporary browser cache files",
+              C: "C. Routes Ethernet packets to the router",
+              D: "D. Controls the eject tray of a DVD drive"
+            },
+            answer: "A"
+          },
+          {
+            q: "13. What is the function of the Front Panel Header (F_PANEL) pins?",
+            options: {
+              A: "A. Connects the case's power button, reset button, power LED, and HDD activity LED to the motherboard",
+              B: "B. Connects the monitor HDMI cable",
+              C: "C. Supplies 12V power to the graphics card",
+              D: "D. Mounts the motherboard to case standoffs"
+            },
+            answer: "A"
+          },
+          {
+            q: "14. What is the function of the CPU_FAN and SYS_FAN (CHA_FAN) Headers?",
+            options: {
+              A: "A. Supplies power and PWM/DC speed control signals to cooling fans",
+              B: "B. Transfers data from USB 3.0 flash drives",
+              C: "C. Connects the CMOS battery to the Southbridge",
+              D: "D. Outputs analog surround sound to speakers"
+            },
+            answer: "A"
+          },
+          {
+            q: "15. What is the function of the Internal USB 2.0 / USB 3.0 Headers on a motherboard?",
+            options: {
+              A: "A. Connects the PC case's front USB ports to the motherboard",
+              B: "B. Connects the PSU main power harness",
+              C: "C. Secures PCIe expansion cards",
+              D: "D. Clears BIOS passwords"
+            },
+            answer: "A"
+          },
+          {
+            q: "16. What is the function of the Front Panel Audio Header (HD_AUDIO / AAFP)?",
+            options: {
+              A: "A. Connects the case's front headphone and microphone jacks to the onboard audio codec",
+              B: "B. Connects internal SATA hard drives",
+              C: "C. Controls CPU clock multipliers",
+              D: "D. Supplies power to the chipset heatsink"
+            },
+            answer: "A"
+          },
+          {
+            q: "17. What is the function of the Rear I/O (Input/Output) Panel on a motherboard?",
+            options: {
+              A: "A. Provides external ports (USB, LAN/Ethernet, Audio, HDMI/DisplayPort) for connecting external devices",
+              B: "B. Houses the RAM retention clips",
+              C: "C. Connects internal case fans",
+              D: "D. Stores the operating system kernel"
+            },
+            answer: "A"
+          },
+          {
+            q: "18. What is the function of the Clear CMOS Jumper / Pins (CLRTC / JBAT1)?",
+            options: {
+              A: "A. Resets BIOS/UEFI configuration settings back to factory defaults",
+              B: "B. Boosts RAM frequency automatically",
+              C: "C. Connects an external optical drive",
+              D: "D. Powers the front power LED"
+            },
+            answer: "A"
+          },
+          {
+            q: "19. What is the function of VRM and Chipset Heatsinks on a motherboard?",
+            options: {
+              A: "A. Absorbs and dissipates heat generated by power delivery MOSFETs and the chipset",
+              B: "B. Stores backup copies of the UEFI firmware",
+              C: "C. Prevents static electricity from entering USB ports",
+              D: "D. Connects M.2 drives to SATA lanes"
+            },
+            answer: "A"
+          },
+          {
+            q: "20. What is the function of Motherboard Standoff Mounting Holes?",
+            options: {
+              A: "A. Allows screws to secure the motherboard to case standoffs while preventing the underside from shorting against the metal chassis",
+              B: "B. Provides airflow vents for the PSU fan",
+              C: "C. Holds the CPU cooler retention bracket latches only",
+              D: "D. Connects ground wires to external monitors"
+            },
+            answer: "A"
+          }
+        ]
+      }
+    };
+
+    let currentSet = "A";
+
+    function renderSet(setKey) {
+      const setData = quizSets[setKey];
+      const container = document.getElementById("quizContainer");
+      const subtitle = document.getElementById("setSubtitle");
+      const noteEl = document.getElementById("setNote");
+      const scoreDisplay = document.getElementById("scoreDisplay");
+
+      subtitle.textContent = setData.subtitle;
+      scoreDisplay.style.display = "none";
+      scoreDisplay.textContent = "";
+
+      if (setData.note) {
+        noteEl.textContent = setData.note;
+        noteEl.style.display = "block";
+      } else {
+        noteEl.style.display = "none";
+      }
+
+      container.innerHTML = "";
+
+      setData.questions.forEach((item, index) => {
+        const qName = `set${setKey}_q${index}`;
+        const block = document.createElement("div");
+        block.className = "question-block";
+        block.id = `block-${qName}`;
+
+        const qText = document.createElement("p");
+        qText.textContent = item.q;
+        block.appendChild(qText);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        ["A", "B", "C", "D"].forEach((optKey, optIndex) => {
+          const optItem = document.createElement("div");
+          optItem.className = "option-item";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.id = `${qName}_a${optIndex + 1}`;
+          input.name = qName;
+          input.value = optKey;
+
+          const label = document.createElement("label");
+          label.htmlFor = input.id;
+          label.textContent = item.options[optKey];
+
+          optItem.appendChild(input);
+          optItem.appendChild(label);
+          optionsDiv.appendChild(optItem);
+        });
+
+        block.appendChild(optionsDiv);
+        container.appendChild(block);
+
+        if (index < setData.questions.length - 1) {
+          container.appendChild(document.createElement("hr"));
+        }
+      });
+    }
+
+    function switchSet(setKey) {
+      currentSet = setKey;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.set === setKey);
+      });
+      renderSet(setKey);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function checkAnswers() {
+      const questions = quizSets[currentSet].questions;
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const qName = `set${currentSet}_q${index}`;
+        const block = document.getElementById(`block-${qName}`);
+        const selected = document.querySelector(`input[name="${qName}"]:checked`);
+
+        block.classList.remove("correct", "incorrect");
+        const oldFeedback = block.querySelector(".feedback-text");
+        if (oldFeedback) oldFeedback.remove();
+
+        const feedback = document.createElement("div");
+        feedback.classList.add("feedback-text");
+
+        if (selected && selected.value === item.answer) {
+          score++;
+          block.classList.add("correct");
+          feedback.classList.add("correct-msg");
+          feedback.textContent = "✓ Correct!";
+        } else {
+          block.classList.add("incorrect");
+          feedback.classList.add("incorrect-msg");
+          const correctText = item.options[item.answer];
+          feedback.textContent = selected
+            ? `✗ Incorrect. Correct answer: ${correctText}`
+            : `✗ Unanswered. Correct answer: ${correctText}`;
+        }
+
+        block.appendChild(feedback);
+      });
+
+      const total = questions.length;
+      const percentage = Math.round((score / total) * 100);
+      const scoreDisplay = document.getElementById("scoreDisplay");
+      scoreDisplay.style.display = "block";
+      scoreDisplay.textContent = `${quizSets[currentSet].subtitle.split(" (")[0]} Score: ${score} / ${total} (${percentage}%)`;
+      scoreDisplay.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      renderSet(currentSet);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderSet(currentSet);
+
+    // --- Online / Offline Status Badge ---
+    const statusBadge = document.getElementById("networkStatus");
+    function updateNetworkStatus() {
+      if (navigator.onLine) {
+        statusBadge.textContent = "Online";
+        statusBadge.classList.remove("offline");
+      } else {
+        statusBadge.textContent = "Offline Ready";
+        statusBadge.classList.add("offline");
+      }
+    }
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    // --- Install Prompt Handler ---
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+
+    async function installApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    }
+
+    window.addEventListener("appinstalled", () => {
+      installBtn.style.display = "none";
+      deferredPrompt = null;
+    });
+
+    // --- Service Worker Registration ---
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
